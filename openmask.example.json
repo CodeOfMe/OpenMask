@@ -1,0 +1,46 @@
+{
+  "host": "127.0.0.1",
+  "port": 3000,
+  "tokens": ["sk-demo"],
+  "log_file": "openmask.log",
+  "models": {
+    "qwen38-27b-local": [
+      {
+        "url": "http://127.0.0.1:8080/v1/chat/completions",
+        "model": "qwen38",
+        "api_key": "",
+        "priority": 1
+      },
+      {
+        "url": "http://127.0.0.1:8090/v1/chat/completions",
+        "model": "qwen38",
+        "api_key": "",
+        "priority": 2
+      }
+    ],
+    "qwen35-9b-local": [
+      {
+        "url": "http://127.0.0.1:11434/v1/chat/completions",
+        "model": "qwen3.5:9b",
+        "api_key": "",
+        "priority": 1
+      }
+    ],
+    "glm47-flash-local": [
+      {
+        "url": "http://127.0.0.1:11434/v1/chat/completions",
+        "model": "glm-4.7-flash-q4-k-m",
+        "api_key": "",
+        "priority": 1
+      }
+    ],
+    "gpt-oss-20b-local": [
+      {
+        "url": "http://127.0.0.1:11434/v1/chat/completions",
+        "model": "gpt-oss-20b-q4-k-m",
+        "api_key": "",
+        "priority": 1
+      }
+    ]
+  }
+}

@@ -5,8 +5,13 @@
 把**在线订阅**和**本地模型**统一收拢到一个 OpenAI 兼容的入口后面。
 opencode / Hermes / 任意 OpenAI 兼容客户端，只需要指向这一个地址。
 
-> 基于 [QuantumNous/new-api](https://github.com/QuantumNous/new-api)（New API）构建。
-> OpenMask 是一层薄封装 + 运维脚本 + 最佳实践文档，不重复造轮子。
+OpenMask 提供**两套并列的实现**，任选其一：
+
+1. **基于 [QuantumNous/new-api](https://github.com/QuantumNous/new-api)（New API）** —— 功能全（多用户、后台 UI、额度、用量看板）。见下方「方式一」。
+2. **纯 Python 网关 `openmask.py`** —— 零第三方依赖、单文件、自包含，只用标准库即可跑起来。见下方「方式二」。
+
+> 方式一是一层薄封装 + 运维脚本 + 最佳实践文档，不重复造轮子；
+> 方式二是真正用 Python 自己实现的网关核心（路由 / 模型名映射 / 故障切换 / SSE 流式输出）。
 
 ## 它能做什么
 
@@ -83,6 +88,76 @@ opencode / Hermes / 任意 OpenAI 兼容客户端，只需要指向这一个地�
 
 见 `config/opencode.example.json` 作为 opencode 的 provider 配置，把
 `sk-REPLACE_WITH_YOUR_CLIENT_KEY` 换成你的令牌即可。
+
+---
+
+## 方式二：纯 Python 网关（零依赖）
+
+不想下载 new-api 二进制、只想用一个 Python 文件就跑起网关？用 `openmask.py`。
+**只用标准库**，无 `pip install`，`python openmask.py` 即可。
+
+### 运行
+
+```bash
+# Linux / macOS
+./start_python.sh                       # 用 openmask.example.json
+./start_python.sh --config openmask.json
+
+# Windows (PowerShell)
+.\start_python.ps1
+.\start_python.ps1 -Config openmask.json
+
+# 或直接从命令行覆盖参数
+python openmask.py --host 127.0.0.1 --port 3000 --token sk-demo
+```
+
+启动后网关地址同样是 `http://127.0.0.1:3000/v1`，客户端配置与方式一完全一致。
+
+### 配置 `openmask.json`
+
+```json
+{
+  "host": "127.0.0.1",
+  "port": 3000,
+  "tokens": ["sk-demo"],          // 接受的客户端令牌；空数组 = 接受任意(含无令牌)
+  "log_file": "openmask.log",
+  "models": {
+    "qwen38-27b-local": [
+      { "url": "http://127.0.0.1:8080/v1/chat/completions", "model": "qwen38", "priority": 1 },
+      { "url": "http://127.0.0.1:8090/v1/chat/completions", "model": "qwen38", "priority": 2 }
+    ],
+    "qwen35-9b-local": [
+      { "url": "http://127.0.0.1:11434/v1/chat/completions", "model": "qwen3.5:9b" }
+    ]
+  }
+}
+```
+
+- **统一模型名**（`models` 的键）→ 映射到后端真实模型名（`model` 字段）。
+- **多后端 / 故障切换**：同一模型名可挂多个后端，按 `priority` 升序优先；
+  前一个失败自动切到下一个。
+- **后端鉴权**：后端需要 key 就填 `api_key` 字段（本地 llama-server / ollama 一般留空）。
+- 真实配置文件请命名为 `openmask.json`（已写入 `.gitignore`，不会提交）。
+
+### 实现的端点
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET  | `/health` | 健康检查 `{"status":"ok"}` |
+| GET  | `/v1/models` | 列出已配置的模型名 |
+| POST | `/v1/chat/completions` | 代理到后端；支持 `stream:true` 的 SSE 流式输出 |
+| —    | 鉴权 | `Authorization: Bearer <token>`；`tokens` 为空则不校验 |
+
+### 与方式一的差异
+
+| 维度 | 方式一 (new-api) | 方式二 (openmask.py) |
+|------|------------------|----------------------|
+| 依赖 | 需下载二进制 | 仅 Python 标准库 |
+| 后台 UI / 多用户 | 有 | 无 |
+| 额度 / 用量看板 | 有 | 无（仅日志） |
+| 在线渠道类型 | 40+ | 任意 OpenAI 兼容 |
+| 故障切换 | 有 | 有（按 priority） |
+| 适用 | 长期托管 / 多客户端 | 单机自用 / 快速验证 |
 
 ## 客户端配置示例
 

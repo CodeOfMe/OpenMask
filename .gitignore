@@ -25,6 +25,13 @@ logs/
 gateway.log
 listener.log
 
+# real Python gateway config (may contain keys) — keep the *.example.json tracked
+openmask.json
+
+# Python
+__pycache__/
+*.pyc
+
 # OS / editor
 .DS_Store
 Thumbs.db
