@@ -1,0 +1,11 @@
+# Hermes / 任意 OpenAI 兼容客户端 调用示例
+# 把 sk-REPLACE_WITH_YOUR_CLIENT_KEY 换成 OpenMask 后台生成的令牌
+
+--model qwen38-27b-local \
+  --base_url http://127.0.0.1:3000/v1 \
+  --api_key sk-REPLACE_WITH_YOUR_CLIENT_KEY
+
+# 其它已接入的模型名（在后台渠道里自行定义）：
+#   qwen35-9b-local
+#   glm47-flash-local
+#   gpt-oss-20b-local

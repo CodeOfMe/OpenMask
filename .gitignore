@@ -1,0 +1,31 @@
+# OpenMask — ignore binaries, secrets, runtime data
+
+# new-api binary (download from releases, keep out of git)
+new-api
+new-api.exe
+new-api-*
+
+# runtime database (holds all admin config & credentials)
+*.db
+*.db-journal
+one-api.db*
+
+# secrets / tokens
+client_key.txt
+admin_token.txt
+cookies.txt
+*.token
+*.key
+.env
+.env.*
+
+# logs
+*.log
+logs/
+gateway.log
+listener.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
