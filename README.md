@@ -141,4 +141,4 @@ Hermes / 任意 OpenAI 兼容调用：
 
 ## 许可证
 
-MIT
+GPLv3 （GNU General Public License v3.0）。详见 [LICENSE](./LICENSE)。
